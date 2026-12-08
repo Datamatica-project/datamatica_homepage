@@ -9,6 +9,8 @@ import { INTRO_WALL_COLOR } from "./constants";
 import { MaskLine, useInView, useLineSwap } from "./LineSwap";
 import PurchaseInquiry from "./PurchaseInquiry";
 
+// --floor(바닥이 가장 밝은 높이): 데스크톱은 섹션 비율(84%), 모바일은 로봇 발 위치에 맞춘 px.
+//   모바일 = 섹션 위 여백 + 제목 높이(118px, md 이상 150px) + 이미지 높이 min(100vw,432px)
 // 제품별 스튜디오 배경 톤: 벽은 어둡고 바닥(--floor)에서 가장 밝아진 뒤
 // 페이지 배경색(MainPage와 동일)으로 이어져 다음 섹션과 경계 없이 연결된다.
 // 다크 모드는 레포 방식(.dark 클래스)에 맞춰 라이트/다크 레이어를 따로 두고 dark: 로 전환한다.
@@ -70,7 +72,7 @@ export default function OurRobotics() {
   return (
     <section
       ref={sectionRef}
-      className="group relative isolate overflow-hidden [--floor:50%] min-[860px]:[--floor:84%]"
+      className="group relative isolate overflow-hidden [--floor:calc(118px+min(100vw,432px))] md:[--floor:calc(150px+min(100vw,432px))] min-[860px]:[--floor:84%]"
       aria-roledescription="carousel"
       aria-label="로봇 제품 소개"
     >
@@ -87,82 +89,102 @@ export default function OurRobotics() {
             <div
               className="absolute inset-0 dark:opacity-0"
               style={{
-                backgroundImage: stageGradient(theme.light, INTRO_WALL_COLOR.light, PAGE_BG.light),
+                backgroundImage: stageGradient(
+                  theme.light,
+                  INTRO_WALL_COLOR.light,
+                  PAGE_BG.light
+                ),
               }}
             />
             <div
               className="absolute inset-0 opacity-0 dark:opacity-100"
               style={{
-                backgroundImage: stageGradient(theme.dark, INTRO_WALL_COLOR.dark, PAGE_BG.dark),
+                backgroundImage: stageGradient(
+                  theme.dark,
+                  INTRO_WALL_COLOR.dark,
+                  PAGE_BG.dark
+                ),
               }}
             />
           </div>
         );
       })}
 
-      {/* 배경 워드마크: 상자가 위아래로 굴러가듯 rotateX 전환 (지나간 제품 90°, 다음 제품 -90°)
-          라이트 = 배경과 비슷한 면 색 + 그림자(입체 글씨) / 다크 = 면·그림자 없이 흰 외곽선만 */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 [perspective:1400px]">
-        {robotProducts.map((p, i) => (
-          <span
-            key={p.id}
-            className={`absolute inset-0 grid place-items-center whitespace-nowrap text-[15vw] min-[860px]:text-[clamp(72px,12vw,220px)] font-black leading-none tracking-[-.04em] [text-shadow:0_14px_28px_rgb(0_0_0/.11),0_4px_8px_rgb(0_0_0/.06),0_-1px_1px_rgb(255_255_255/.7)] dark:[text-shadow:none] dark:text-transparent dark:[-webkit-text-stroke:1.5px_rgb(255_255_255/.6)] motion-reduce:transition-none ${markClass}`}
-            style={{
-              opacity: inView && i === current ? 1 : 0,
-              transformOrigin: "50% 50% -0.42em",
-              // 멈춰 있을 땐 transform 없이 일반 텍스트로 그린다.
-              // rotateX(0)이라도 3D 레이어(비트맵)로 그려져 다크 모드 1px 외곽선이 자글자글해지기 때문.
-              transform: markAngle(i) === 0 ? "none" : `rotateX(${markAngle(i)}deg)`,
-              transition:
-                "transform 1s cubic-bezier(.65,0,.25,1), opacity .5s .25s, color .8s",
-            }}
-          >
-            {p.name.toUpperCase()}
-          </span>
-        ))}
-      </div>
-
       <div className="mx-auto grid max-w-[1200px] grid-cols-1 px-[24px] pt-[40px] pb-[clamp(96px,13vh,128px)] min-[860px]:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] min-[860px]:items-center min-[860px]:gap-[24px]">
-        {/* 왼쪽: 제품명(줄 전환) + 자세히보기 */}
-        <div className="relative z-[2] min-[860px]:col-start-1 min-[860px]:row-start-1 min-[860px]:self-start min-[860px]:pt-[clamp(8px,3vh,32px)]">
-          <p className="mb-[8px] text-[14px] text-description md:text-[20px]">
-            <MaskLine index={line++} out={!inView}>
-              Robotics
-            </MaskLine>
-          </p>
-          <div aria-live="polite">
-            {/* 다른 섹션 타이틀(SectionTitle h2)과 같은 크기·굵기 */}
-            <h2 className="whitespace-nowrap text-[26px] md:text-[40px] font-medium text-normal-text">
-              <MaskLine index={line++} out={copyHidden}>
-                <span className="text-main font-bold">{copy.nameKo.highlight}</span>
-                {copy.nameKo.rest}
+        {/* 왼쪽: 제품명(줄 전환) + 자세히보기
+            모바일(A안)은 이 열을 contents로 풀어 순서를 따로 준다:
+            제목(1) → 이미지·워드마크(2) → 탭(3) → 헤드라인·설명(4) → 자세히보기·구매 문의(5) */}
+        <div className="contents min-[860px]:relative min-[860px]:z-[2] min-[860px]:block min-[860px]:col-start-1 min-[860px]:row-start-1 min-[860px]:self-start min-[860px]:pt-[clamp(8px,3vh,32px)]">
+          <div className="order-1 min-[860px]:order-none">
+            <p className="mb-[8px] text-[14px] text-description md:text-[20px]">
+              <MaskLine index={line++} out={!inView}>
+                Robotics
               </MaskLine>
-            </h2>
+            </p>
+            <div aria-live="polite">
+              {/* 다른 섹션 타이틀(SectionTitle h2)과 같은 크기·굵기 */}
+              <h2 className="whitespace-nowrap text-[26px] md:text-[40px] font-medium text-normal-text">
+                <MaskLine index={line++} out={copyHidden}>
+                  <span className="text-main font-bold">
+                    {copy.nameKo.highlight}
+                  </span>
+                  {copy.nameKo.rest}
+                </MaskLine>
+              </h2>
+            </div>
           </div>
-          <Link
-            href={`/robotics#${robotProducts[current].id}`}
-            className="group/cta mt-[28px] inline-flex min-h-[44px] items-center gap-[12px] text-[17px] font-semibold text-normal-text transition-colors duration-[250ms] hover:text-main focus-visible:text-main"
-          >
-            {/* 링크 자체에 transition-colors가 있어 페이드인은 안쪽 span에 둔다 */}
-            <span
-              className={`inline-flex items-center gap-[12px] ${fadeIn}`}
-              style={{ transitionDelay: inView ? "300ms" : "0ms" }}
+          <div className="order-5 min-[860px]:order-none">
+            <Link
+              href={`/robotics#${robotProducts[current].id}`}
+              className="group/cta mt-[28px] inline-flex min-h-[44px] items-center gap-[12px] text-[17px] font-semibold text-normal-text transition-colors duration-[250ms] hover:text-main focus-visible:text-main"
             >
-              <ArrowRightCircle
-                size={28}
-                className="shrink-0 transition-transform duration-[250ms] group-hover/cta:translate-x-[2px]"
-              />
-              자세히보기
-            </span>
-          </Link>
-          <PurchaseInquiry
-            className={fadeIn}
-            style={{ transitionDelay: inView ? "380ms" : "0ms" }}
-          />
+              {/* 링크 자체에 transition-colors가 있어 페이드인은 안쪽 span에 둔다 */}
+              <span
+                className={`inline-flex items-center gap-[12px] ${fadeIn}`}
+                style={{ transitionDelay: inView ? "300ms" : "0ms" }}
+              >
+                <ArrowRightCircle
+                  size={28}
+                  className="shrink-0 transition-transform duration-[250ms] group-hover/cta:translate-x-[2px]"
+                />
+                자세히보기
+              </span>
+            </Link>
+            <PurchaseInquiry
+              className={fadeIn}
+              style={{ transitionDelay: inView ? "380ms" : "0ms" }}
+            />
+          </div>
         </div>
 
         {/* 가운데: 제품 이미지 무대 (페이드 + 바닥 반사) */}
-        <div className="-order-1 grid min-[860px]:order-none min-[860px]:col-start-2 min-[860px]:row-start-1">
+        <div className="relative order-2 mt-[8px] grid min-[860px]:static min-[860px]:order-none min-[860px]:mt-0 min-[860px]:col-start-2 min-[860px]:row-start-1">
+          {/* 배경 워드마크: 상자가 위아래로 굴러가듯 rotateX 전환 (지나간 제품 90°, 다음 제품 -90°)
+              라이트 = 배경과 비슷한 면 색 + 그림자(입체 글씨) / 다크 = 면·그림자 없이 흰 외곽선만
+              위치 기준: 모바일은 이미지 무대(relative)라 로봇 바로 뒤, 데스크톱은 무대가 static이라 섹션 전체 가운데 */}
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 [perspective:1400px]"
+          >
+            {robotProducts.map((p, i) => (
+              <span
+                key={p.id}
+                className={`absolute inset-0 grid place-items-center whitespace-nowrap text-[13vw] min-[860px]:text-[clamp(72px,12vw,220px)] font-black leading-none tracking-[-.04em] [text-shadow:0_14px_28px_rgb(0_0_0/.11),0_4px_8px_rgb(0_0_0/.06),0_-1px_1px_rgb(255_255_255/.7)] dark:[text-shadow:none] dark:text-transparent dark:[-webkit-text-stroke:1.5px_rgb(255_255_255/.6)] motion-reduce:transition-none ${markClass}`}
+                style={{
+                  opacity: inView && i === current ? 1 : 0,
+                  transformOrigin: "50% 50% -0.42em",
+                  // 멈춰 있을 땐 transform 없이 일반 텍스트로 그린다.
+                  // rotateX(0)이라도 3D 레이어(비트맵)로 그려져 다크 모드 1px 외곽선이 자글자글해지기 때문.
+                  transform:
+                    markAngle(i) === 0 ? "none" : `rotateX(${markAngle(i)}deg)`,
+                  transition:
+                    "transform 1s cubic-bezier(.65,0,.25,1), opacity .5s .25s, color .8s",
+                }}
+              >
+                {p.name.toUpperCase()}
+              </span>
+            ))}
+          </div>
           {robotProducts.map((p, i) => {
             const on = inView && i === current; // 화면 밖에서는 숨겨 두었다가 탭 전환처럼 슬라이드·페이드 인
             return (
@@ -208,8 +230,8 @@ export default function OurRobotics() {
         </div>
 
         {/* 오른쪽: 카테고리 + 헤드라인 + 설명 (줄 전환) */}
-        <div className="relative z-[2] mt-[20px] w-[min(100%,19.5em)] min-[860px]:col-start-3 min-[860px]:row-start-1 min-[860px]:mt-0 min-[860px]:self-end min-[860px]:justify-self-end">
-          <p className="mb-[14px] flex items-center gap-[10px] text-[13px] font-semibold text-main before:h-[2px] before:w-[24px] before:bg-current before:content-['']">
+        <div className="relative z-[2] order-4 mt-[24px] w-[min(100%,19.5em)] min-[860px]:order-none min-[860px]:col-start-3 min-[860px]:row-start-1 min-[860px]:mt-0 min-[860px]:self-end min-[860px]:justify-self-end">
+          <p className="mb-[14px] hidden items-center gap-[10px] text-[13px] min-[860px]:flex font-semibold text-main before:h-[2px] before:w-[24px] before:bg-current before:content-['']">
             <MaskLine index={line++} out={!inView}>
               Robotics
             </MaskLine>
@@ -235,7 +257,7 @@ export default function OurRobotics() {
           role="tablist"
           aria-label="로봇 제품 선택"
           onKeyDown={onTabKeyDown}
-          className={`relative z-[3] order-1 mt-[24px] flex items-center gap-[8px] min-[860px]:order-none min-[860px]:col-start-1 min-[860px]:row-start-1 min-[860px]:mt-0 min-[860px]:-mb-[6px] min-[860px]:self-end ${fadeIn}`}
+          className={`relative z-[3] order-3 mt-[32px] flex items-center gap-[8px] min-[860px]:order-none min-[860px]:col-start-1 min-[860px]:row-start-1 min-[860px]:mt-0 min-[860px]:-mb-[6px] min-[860px]:self-end ${fadeIn}`}
           style={{ transitionDelay: inView ? "450ms" : "0ms" }}
         >
           {robotProducts.map((p, i) => {
