@@ -9,7 +9,7 @@ import { MaskLine, useInView, useLineSwap, type LineTiming } from "./LineSwap";
 import PurchaseInquiry from "./PurchaseInquiry";
 
 // 제품이 6개라 자동 전환은 두지 않고, 썸네일을 눌러 바꾼다. 등장 효과(화면에 들어올 때마다)만 로봇 섹션과 맞춘다.
-const MAX_LINES = 5; // Smart Glasses(eyebrow) 1 + 모델명 1 + 분류 1 + 설명 2
+const MAX_LINES = 4; // Smart Glasses(eyebrow) 1 + 모델명 1 + 설명 2
 // 썸네일을 자주 눌러 비교하는 섹션이라 로봇 섹션(420ms / 55ms)보다 빠르게 전환한다.
 const TIMING: LineTiming = { lineMs: 260, staggerMs: 30 };
 
@@ -45,7 +45,7 @@ export default function OurSmartGlasses() {
           폭은 바로 아래 Our Business 이하 섹션과 같은 1000px → 제목 시작선이 맞는다.
           (로보틱스는 배경이 꽉 차는 무대 섹션이라 GNB·Footer와 같은 1200px 유지) */}
       <div className="mx-auto grid max-w-[1000px] grid-cols-1 gap-x-[40px] gap-y-[28px] px-[24px] min-[860px]:gap-y-[56px] min-[860px]:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] min-[860px]:items-center">
-        {/* 왼쪽: 모델명 + 분류 + 설명 (줄 전환) + 자세히보기 */}
+        {/* 왼쪽: 모델명 + 설명 (줄 전환) + 자세히보기 */}
         <div className="min-[860px]:col-start-1 min-[860px]:row-start-1">
           <p className="mb-[8px] text-[14px] text-description md:text-[20px]">
             <MaskLine index={line++} out={!inView} timing={TIMING}>
@@ -58,14 +58,9 @@ export default function OurSmartGlasses() {
                 {copy.name}
               </MaskLine>
             </h2>
-            {/* 분류(포인트): 제품명(40px)과 설명(14px) 사이 한 단계 → 데스크톱 16px */}
-            <p className="mt-[14px] text-[14px] md:text-[16px] font-bold text-main">
-              <MaskLine index={line++} out={copyHidden} timing={TIMING}>
-                {copy.category}
-              </MaskLine>
-            </p>
-            {/* 설명은 로보틱스 섹션 오른쪽 설명과 같은 스타일 */}
-            <p className="mt-[8px] text-[14px] leading-[1.7] text-[#3f444c] dark:text-[#c3c8cf]">
+            {/* 분류(category)는 홈에서 빼고 상세 페이지에서 설명한다. 이미지 대체 텍스트에만 사용.
+                설명은 로보틱스 섹션 오른쪽 설명과 같은 스타일 */}
+            <p className="mt-[14px] text-[14px] leading-[1.7] text-[#3f444c] dark:text-[#c3c8cf]">
               {copy.description.map((text) => (
                 <MaskLine key={text} index={line++} out={copyHidden} timing={TIMING}>
                   {text}

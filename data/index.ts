@@ -342,7 +342,7 @@ export const robotProducts: RobotProduct[] = [
 export interface GlassProduct {
   id: string; // 상세 페이지 앵커 id (/smart-glasses#id)
   name: string; // 모델명: 제목·썸네일에 사용
-  category: string; // 제품 분류 (레드 라벨)
+  category: string; // 제품 분류: 상세 페이지 설명용, 홈에서는 이미지 대체 텍스트에만 사용
   image: string; // 1600x900 투명 배경, 같은 3/4 측면 각도로 통일
   description: string[]; // 화면에 보일 줄 단위
   device?: boolean; // 안경이 아닌 함께 쓰는 기기 → 썸네일 줄에서 구분선 뒤에 표시
