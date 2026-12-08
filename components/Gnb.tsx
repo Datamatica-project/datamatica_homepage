@@ -3,9 +3,31 @@
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import { useRouter, usePathname } from "next/navigation";
-import { Close, Moon, Sun } from "./Icons";
+import { ChevronRight, Close, Moon, Sun } from "./Icons";
+import { FIRST_SECTION_ID } from "./home/constants";
 
-const NAV_ITEMS = ["홈", "사업분야", "회사연혁", "소식/뉴스"];
+const MAIN_COLOR = "#d94a52";
+const HOME_HREF = `/#${FIRST_SECTION_ID}`;
+
+type NavLink = { label: string; href: string };
+type NavGroup = { label: string; children: NavLink[] };
+type NavItem = NavLink | NavGroup;
+
+const NAV_ITEMS: NavItem[] = [
+  { label: "홈", href: HOME_HREF },
+  { label: "사업분야", href: "/business" },
+  { label: "회사연혁", href: "/history" },
+  { label: "소식/뉴스", href: "/news" },
+  {
+    label: "제품",
+    children: [
+      { label: "로보틱스", href: "/robotics" },
+      { label: "스마트 글라스", href: "/smart-glasses" },
+    ],
+  },
+];
+
+const isNavGroup = (item: NavItem): item is NavGroup => "children" in item;
 
 export default function Gnb({
   overlayOpacity,
@@ -26,6 +48,9 @@ export default function Gnb({
       : "#121212"
     : "rgba(255,255,255,0.9)";
   const [menuOpen, setMenuOpen] = useState(false);
+  // 데스크탑 드롭다운 / 모바일 드로어 하위 메뉴 펼침 상태
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [mobileGroupOpen, setMobileGroupOpen] = useState(false);
 
   // 메뉴 열릴 때 스크롤 막기
   useEffect(() => {
@@ -43,23 +68,18 @@ export default function Gnb({
       : "#121212"
     : "rgba(255,255,255,0.9)";
 
-  const handleNavItemClick = (label: string) => {
-    if (label === "홈") {
-      if (pathname === "/") {
-        document.getElementById("section-business")?.scrollIntoView({
-          behavior: "smooth",
-          block: "start",
-        });
-      } else {
-        router.push("/#section-business");
-      }
-    } else if (label === "회사연혁") {
-      router.push("/history");
-    } else if (label === "소식/뉴스") {
-      router.push("/news");
-    } else if (label === "사업분야") {
-      router.push("/business");
+  const dividerColor = isMain && !isDark ? "#ebebeb" : "#323234";
+
+  const navigate = (href: string) => {
+    // 메인에서 "홈"은 페이지 이동 대신 첫 섹션으로 스크롤
+    if (href === HOME_HREF && pathname === "/") {
+      document.getElementById(FIRST_SECTION_ID)?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+      return;
     }
+    router.push(href);
   };
 
   return (
@@ -105,25 +125,89 @@ export default function Gnb({
           {/* 데스크탑: 메뉴 + 테마 토글 */}
           <div className="hidden md:flex items-center gap-[36px]">
             <ul className="flex items-center gap-[36px]">
-              {NAV_ITEMS.map((label) => (
-                <li key={label}>
-                  <button
-                    className="cursor-pointer text-[17px] font-semibold transition-colors duration-300"
-                    style={{ color: iconColor }}
-                    onClick={() => handleNavItemClick(label)}
-                    onMouseEnter={(e) => {
-                      (e.currentTarget as HTMLButtonElement).style.color =
-                        "#d94a52";
-                    }}
-                    onMouseLeave={(e) => {
-                      (e.currentTarget as HTMLButtonElement).style.color =
-                        iconColor;
+              {NAV_ITEMS.map((item) =>
+                isNavGroup(item) ? (
+                  <li
+                    key={item.label}
+                    className="relative"
+                    onMouseEnter={() => setDropdownOpen(true)}
+                    onMouseLeave={() => setDropdownOpen(false)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Escape") setDropdownOpen(false);
                     }}
                   >
-                    {label}
-                  </button>
-                </li>
-              ))}
+                    <button
+                      aria-haspopup="true"
+                      aria-expanded={dropdownOpen}
+                      className="cursor-pointer flex items-center gap-[10px] text-[17px] font-semibold transition-colors duration-300"
+                      style={{ color: dropdownOpen ? MAIN_COLOR : iconColor }}
+                      onClick={() => setDropdownOpen((v) => !v)}
+                    >
+                      {item.label}
+                      <ChevronRight
+                        size={12}
+                        className={`transition-transform duration-200 ${dropdownOpen ? "-rotate-90" : "rotate-90"}`}
+                      />
+                    </button>
+
+                    {/* 드롭다운 패널: pt로 버튼과 패널 사이 hover 끊김 방지 */}
+                    <div
+                      className="absolute left-1/2 top-full pt-[14px] transition-[opacity,transform] duration-200"
+                      style={{
+                        opacity: dropdownOpen ? 1 : 0,
+                        pointerEvents: dropdownOpen ? "auto" : "none",
+                        transform: `translateX(-50%) translateY(${dropdownOpen ? 0 : -4}px)`,
+                      }}
+                    >
+                      <ul
+                        className="min-w-[160px] rounded-[12px] py-[8px] shadow-[0_8px_24px_rgba(0,0,0,0.12)]"
+                        style={{
+                          backgroundColor: drawerBg,
+                          border: `1px solid ${dividerColor}`,
+                        }}
+                      >
+                        {item.children.map((child) => (
+                          <li key={child.href}>
+                            <button
+                              tabIndex={dropdownOpen ? 0 : -1}
+                              className="cursor-pointer w-full whitespace-nowrap text-left px-[18px] py-[10px] text-[15px] font-medium transition-colors duration-200"
+                              style={{ color: drawerText }}
+                              onClick={() => {
+                                navigate(child.href);
+                                setDropdownOpen(false);
+                              }}
+                              onMouseEnter={(e) => {
+                                e.currentTarget.style.color = MAIN_COLOR;
+                              }}
+                              onMouseLeave={(e) => {
+                                e.currentTarget.style.color = drawerText;
+                              }}
+                            >
+                              {child.label}
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </li>
+                ) : (
+                  <li key={item.label}>
+                    <button
+                      className="cursor-pointer text-[17px] font-semibold transition-colors duration-300"
+                      style={{ color: iconColor }}
+                      onClick={() => navigate(item.href)}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.color = MAIN_COLOR;
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.color = iconColor;
+                      }}
+                    >
+                      {item.label}
+                    </button>
+                  </li>
+                )
+              )}
             </ul>
 
             {/* 라이트 / 다크 토글 */}
@@ -254,23 +338,65 @@ export default function Gnb({
 
         {/* 드로어 메뉴 */}
         <ul className="flex flex-col px-[24px] py-[32px] gap-[8px]">
-          {NAV_ITEMS.map((label) => (
-            <li key={label}>
-              <button
-                className="cursor-pointer w-full text-left text-[20px] font-semibold py-[14px] transition-colors duration-200"
-                style={{
-                  color: drawerText,
-                  borderBottom: `1px solid ${isMain && !isDark ? "#f0f0f0" : "#323234"}`,
-                }}
-                onClick={() => {
-                  handleNavItemClick(label);
-                  setMenuOpen(false);
-                }}
-              >
-                {label}
-              </button>
-            </li>
-          ))}
+          {NAV_ITEMS.map((item) => {
+            const rowStyle = {
+              color: drawerText,
+              borderBottom: `1px solid ${isMain && !isDark ? "#f0f0f0" : "#323234"}`,
+            };
+
+            if (!isNavGroup(item)) {
+              return (
+                <li key={item.label}>
+                  <button
+                    className="cursor-pointer w-full text-left text-[20px] font-semibold py-[14px] transition-colors duration-200"
+                    style={rowStyle}
+                    onClick={() => {
+                      navigate(item.href);
+                      setMenuOpen(false);
+                    }}
+                  >
+                    {item.label}
+                  </button>
+                </li>
+              );
+            }
+
+            // 하위 메뉴: 아코디언으로 펼침
+            return (
+              <li key={item.label}>
+                <button
+                  aria-expanded={mobileGroupOpen}
+                  className="cursor-pointer w-full flex items-center justify-between text-left text-[20px] font-semibold py-[14px] transition-colors duration-200"
+                  style={rowStyle}
+                  onClick={() => setMobileGroupOpen((v) => !v)}
+                >
+                  {item.label}
+                  <ChevronRight
+                    size={16}
+                    className={`transition-transform duration-200 ${mobileGroupOpen ? "-rotate-90" : "rotate-90"}`}
+                  />
+                </button>
+                {mobileGroupOpen && (
+                  <ul className="flex flex-col py-[6px]">
+                    {item.children.map((child) => (
+                      <li key={child.href}>
+                        <button
+                          className="cursor-pointer w-full text-left text-[17px] font-medium py-[12px] pl-[16px] opacity-80"
+                          style={{ color: drawerText }}
+                          onClick={() => {
+                            navigate(child.href);
+                            setMenuOpen(false);
+                          }}
+                        >
+                          {child.label}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            );
+          })}
         </ul>
       </div>
     </>

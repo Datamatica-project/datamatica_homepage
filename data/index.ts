@@ -26,6 +26,28 @@ export interface SkillDataItem {
 // 기술 데이터
 export const skillData: SkillDataItem[] = [
   {
+    id: "robotics",
+    title: "로보틱스",
+    titleEn: "Robotics",
+    description: "산업 현장을 움직이는<br /> 지능형 로봇 솔루션.",
+    overview:
+      "모듈형 로봇 TRON 2와 휴머노이드 로봇 OLI를 기반으로 순찰·점검·시설 관리 등 산업 현장에 맞는 로봇 솔루션을 제공합니다. 데이터메티카의 AI·소프트웨어 역량으로 고객 요구에 맞춘 기능 개발과 시스템 연동을 지원합니다.",
+    imageSrc: "/business/robotics/thumbnail_home.png",
+    imageSrcDetail: "/business/robotics/thumbnail_business.png",
+    projects: [],
+  },
+  {
+    id: "smart-glasses",
+    title: "스마트 글라스",
+    titleEn: "Smart Glasses",
+    description: "일상부터 산업 현장까지,<br /> 눈앞에 펼쳐지는 스마트 디바이스.",
+    overview:
+      "실시간 번역·내비게이션을 지원하는 AI 글라스, PC·스마트폰과 연결해 눈앞에 대형 화면을 띄우는 AR 글라스, 카메라와 터치 조작을 갖춘 산업용 글라스까지 다양한 스마트 글라스를 공급합니다. 고객 요구에 맞춘 애플리케이션과 산업용 AI 기능을 추가로 개발해 현장 적용을 지원합니다.",
+    imageSrc: "/business/smartGlasses/thumbnail_home.png",
+    imageSrcDetail: "/business/smartGlasses/thumbnail_business.png",
+    projects: [],
+  },
+  {
     id: "smart-port",
     title: "스마트 항만 시스템",
     titleEn: "Smart Port System",
