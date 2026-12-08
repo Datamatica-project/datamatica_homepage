@@ -61,3 +61,13 @@ body {
     transform: translateX(-50%);
   }
 }
+
+/* 홈 로봇 섹션 탭 진행 바 */
+@keyframes progressFill {
+  from {
+    width: 0;
+  }
+  to {
+    width: 100%;
+  }
+}

@@ -274,3 +274,100 @@ export const skillData: SkillDataItem[] = [
     ],
   },
 ];
+
+// 홈 로봇 섹션(OurRobotics) 제품 데이터
+export interface RobotProduct {
+  id: string; // 상세 페이지 앵커 id (/robotics#id)
+  name: string; // 영문 분류명: 배경 워드마크, 탭에 사용
+  // 한글 타이틀: highlight는 다른 섹션 타이틀처럼 메인 컬러·굵게 강조 ("데이터로 설계하는 기술" 패턴)
+  nameKo: { highlight: string; rest: string };
+  model: string; // 실제 모델명: 이미지 대체 텍스트
+  image: string;
+  headline: string[]; // 화면 줄 단위
+  description: string[]; // 화면 줄 단위
+}
+
+export const robotProducts: RobotProduct[] = [
+  {
+    id: "tron2",
+    name: "Multi-Form",
+    nameKo: { highlight: "멀티폼", rest: " 로봇" },
+    model: "LimX TRON 2",
+    image: "/business/robotics/tron2.webp",
+    headline: ["하나의 플랫폼,", "세 가지 형태."],
+    description: [
+      "듀얼 암, 휠 레그, 이족 보행을",
+      "자유롭게 전환하는 로봇입니다.",
+    ],
+  },
+  {
+    id: "oli",
+    name: "Humanoid",
+    nameKo: { highlight: "휴머노이드", rest: " 로봇" },
+    model: "LimX Oli",
+    image: "/business/robotics/oli.webp",
+    headline: ["사람의 스케일로,", "사람처럼 움직이다."],
+    description: [
+      "사람과 같은 스케일의 몸체로 보행, 조작,",
+      "상호작용하는 플랫폼입니다.",
+    ],
+  },
+];
+
+// 홈 Our Smart Glasses 섹션 (components/home/OurSmartGlasses.tsx)
+// 문구는 회의록 기준 요약. 스펙 수치는 제조사 공식 자료 확인 후에만 추가한다.
+// A03은 의료 효능(시력 개선·교정)으로 읽히지 않게 "습관 관리" 수준으로 쓴다.
+export interface GlassProduct {
+  id: string; // 상세 페이지 앵커 id (/smart-glasses#id)
+  name: string; // 모델명: 제목·썸네일에 사용
+  category: string; // 제품 분류 (레드 라벨)
+  image: string; // 1600x900 투명 배경, 같은 3/4 측면 각도로 통일
+  description: string[]; // 화면에 보일 줄 단위
+  device?: boolean; // 안경이 아닌 함께 쓰는 기기 → 썸네일 줄에서 구분선 뒤에 표시
+}
+
+export const glassProducts: GlassProduct[] = [
+  {
+    id: "v08pro",
+    name: "V08 Pro",
+    category: "AI 스마트 글라스",
+    image: "/business/smartGlasses/v08pro.webp",
+    description: ["실시간 번역과 내비게이션을 눈앞에,", "필요한 기능은 맞춤 앱으로 더합니다."],
+  },
+  {
+    id: "ar10w",
+    name: "AR10-W",
+    category: "산업용 AR 글라스",
+    image: "/business/smartGlasses/ar10w.webp",
+    description: ["카메라와 측면 터치로 현장 점검을 돕고,", "고객 요청에 맞춰 기능을 개발합니다."],
+  },
+  {
+    id: "a03",
+    name: "A03",
+    category: "어린이 습관 관리 글라스",
+    image: "/business/smartGlasses/a03.webp",
+    description: ["너무 가까이 보거나 자세가 흐트러지면", "렌즈가 흐려져 바른 습관을 돕습니다."],
+  },
+  {
+    id: "ar40c",
+    name: "AR40-C",
+    category: "AR 디스플레이 글라스",
+    image: "/business/smartGlasses/ar40c.webp",
+    description: ["PC, 스마트폰, 게임기에 연결하면", "눈앞에 큰 화면이 펼쳐집니다."],
+  },
+  {
+    id: "ar80c",
+    name: "AR80-C",
+    category: "AR 디스플레이 글라스",
+    image: "/business/smartGlasses/ar80c.webp",
+    description: ["투명 렌즈의 연결형 글라스로", "업무와 멀티미디어를 큰 화면에 담습니다."],
+  },
+  {
+    id: "foldx86",
+    name: "FoldX86",
+    category: "접이식 미니 PC",
+    image: "/business/smartGlasses/foldx86.webp",
+    description: ["AR40-C, AR80-C에 연결해", "어디서나 Windows 환경을 씁니다."],
+    device: true,
+  },
+];
