@@ -128,6 +128,7 @@ export default function OurProjects() {
           src={active.project.image || "/header/datamatica_logo.png"}
           alt={active.project.title}
           fill
+          style={{ objectPosition: active.project.imagePosition }}
           className={`object-cover transition-transform duration-500 ${hovered ? "scale-105" : "scale-100"}`}
         />
 

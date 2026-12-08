@@ -20,11 +20,13 @@ function ProjectCard({
   title,
   description,
   image,
+  imagePosition,
   href,
 }: {
   title: string;
   description: string;
   image: string;
+  imagePosition?: string;
   href: string;
 }) {
   const [src, setSrc] = useState(image || FALLBACK_IMAGE);
@@ -46,6 +48,7 @@ function ProjectCard({
               ? "object-contain p-[20px]"
               : "object-cover transition-transform duration-500 group-hover:scale-105"
           }
+          style={isFallback ? undefined : { objectPosition: imagePosition }}
           onError={() => setSrc(FALLBACK_IMAGE)}
         />
       </div>
@@ -195,6 +198,7 @@ export default function BusinessContent() {
                 title={project.title}
                 description={project.description}
                 image={project.image}
+                imagePosition={project.imagePosition}
                 href={`/business/${active.id}/${project.id}`}
               />
             </li>

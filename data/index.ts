@@ -5,6 +5,8 @@ export interface ProjectItem {
   overview: string; // 상세 페이지 개요
   date: string; // 수행 시점, "YYYY-MM" 형식 (홈 Our Projects 최신순 정렬 기준)
   image: string; // 대표 이미지
+  // 카드 비율에 맞춰 잘릴 때 남길 위치 (CSS object-position). 없으면 가운데. 예: "left"
+  imagePosition?: string;
   images: string[]; // 상세 갤러리 이미지
   technologies: string[];
   results: string[];
@@ -42,6 +44,7 @@ export const skillData: SkillDataItem[] = [
         overview:
           "항만 내에서 운영되는 차량과 주요 장비의 위치, 운행 상태, 작업 정보를 실시간으로 수집하고 관리하는 FMS(Fleet Management System)입니다. 차량 및 장비의 운영 현황을 통합 모니터링하고 작업 이력과 상태 정보를 체계적으로 관리하여 항만 운영의 효율성과 관리 편의성을 향상시킵니다. 웹 기반 통합 관리 화면을 통해 주요 운영 정보를 시각화하고 현장 상황을 신속하게 파악할 수 있도록 지원합니다.",
         image: "/business/project/smartPort/fms1.png",
+        imagePosition: "left", // 대시보드 왼쪽(선박·시계·작업 물량)이 잘리지 않게
         images: [],
         technologies: [
           "FMS",
@@ -97,12 +100,15 @@ export const skillData: SkillDataItem[] = [
         date: "2025-12",
         overview:
           "이미지 데이터를 업로드하면 AI 모델을 활용해 객체를 자동으로 탐지하고 라벨을 생성하는 오토 라벨링 플랫폼입니다. SAM 기반 세그멘테이션을 통해 객체 Cut-out을 생성하고, 다양한 배경과 데이터 증강을 결합하여 대량의 Synthetic 데이터셋을 자동 생성할 수 있습니다. 웹 기반 인터페이스를 통해 라벨 검수, 수정, 데이터셋 관리 및 AI 학습용 포맷(YOLO/COCO)으로 데이터 내보내기를 지원합니다.",
-        image: "/business/project/AI_data/1.png",
+        image: "/business/project/AI_data/segmentation.png",
+        // 개요 흐름 순서: 세그멘테이션 → 오토 라벨링 → SAM Cut-out → 합성 결과 → 검수·관리 → 수기 라벨링
         images: [
-          "/business/project/AI_data/1.png",
-          "/business/project/AI_data/2.png",
-          "/business/project/AI_data/3.png",
-          "/business/project/AI_data/4.png",
+          "/business/project/AI_data/segmentation.png",
+          "/business/project/AI_data/auto-labeling.png",
+          "/business/project/AI_data/sam-cutout.png",
+          "/business/project/AI_data/synthetic-result.png",
+          "/business/project/AI_data/project-dashboard.png",
+          "/business/project/AI_data/manual-labeling.png",
         ],
         technologies: [
           "YOLO",
