@@ -303,7 +303,8 @@ export interface RobotProduct {
   name: string; // 영문 분류명: 배경 워드마크, 탭에 사용
   // 한글 타이틀: highlight는 다른 섹션 타이틀처럼 메인 컬러·굵게 강조 ("데이터로 설계하는 기술" 패턴)
   nameKo: { highlight: string; rest: string };
-  model: string; // 실제 모델명: 이미지 대체 텍스트
+  model: string; // 제조사 포함 모델명: 이미지 대체 텍스트
+  modelName: string; // 화면에 보이는 모델명: 오른쪽 빨간 라벨
   image: string;
   headline: string[]; // 화면 줄 단위
   description: string[]; // 화면 줄 단위
@@ -315,6 +316,7 @@ export const robotProducts: RobotProduct[] = [
     name: "Multi-Form",
     nameKo: { highlight: "멀티폼", rest: " 로봇" },
     model: "LimX TRON 2",
+    modelName: "TRON 2",
     image: "/business/robotics/tron2.webp",
     headline: ["하나의 플랫폼,", "세 가지 형태."],
     description: [
@@ -327,6 +329,7 @@ export const robotProducts: RobotProduct[] = [
     name: "Humanoid",
     nameKo: { highlight: "휴머노이드", rest: " 로봇" },
     model: "LimX Oli",
+    modelName: "OLI",
     image: "/business/robotics/oli.webp",
     headline: ["사람의 스케일로,", "사람처럼 움직이다."],
     description: [

@@ -37,7 +37,7 @@ const stageGradient = (tone: Tone, wall: string, bg: string) =>
   `linear-gradient(180deg, ${wall} 0%, ${tone.mid} var(--floor), ${bg} calc(var(--floor) + 7%), ${bg} 100%)`;
 
 // 제품 하나가 머무는 시간(7초)은 탭 진행 바 class(animate-[progressFill_7000ms...])에서 정한다.
-const MAX_LINES = 7; // Robotics(eyebrow) 1 + 제품명 1 + Robotics 라벨 1 + 헤드라인 2 + 설명 2
+const MAX_LINES = 7; // Robotics(eyebrow) 1 + 제품명 1 + 모델명 라벨 1 + 헤드라인 2 + 설명 2
 
 export default function OurRobotics() {
   const total = robotProducts.length;
@@ -231,9 +231,10 @@ export default function OurRobotics() {
 
         {/* 오른쪽: 카테고리 + 헤드라인 + 설명 (줄 전환) */}
         <div className="relative z-[2] order-4 mt-[24px] w-[min(100%,19.5em)] min-[860px]:order-none min-[860px]:col-start-3 min-[860px]:row-start-1 min-[860px]:mt-0 min-[860px]:self-end min-[860px]:justify-self-end">
-          <p className="mb-[14px] hidden items-center gap-[10px] text-[13px] min-[860px]:flex font-semibold text-main before:h-[2px] before:w-[24px] before:bg-current before:content-['']">
-            <MaskLine index={line++} out={!inView}>
-              Robotics
+          {/* 모델명 라벨: 제목(분류)만으로는 실제 제품명이 안 보여서 여기서 보여 준다. 제품 전환 시 함께 바뀜 */}
+          <p className="mb-[14px] flex items-center gap-[10px] text-[13px] font-semibold text-main before:h-[2px] before:w-[24px] before:bg-current before:content-['']">
+            <MaskLine index={line++} out={copyHidden}>
+              {copy.modelName}
             </MaskLine>
           </p>
           <h3 className="text-[21px] font-bold leading-[1.4] tracking-[-.02em] text-normal-text">
