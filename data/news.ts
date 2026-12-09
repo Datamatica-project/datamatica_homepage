@@ -11,6 +11,17 @@ export interface NewsArticle {
 // 뉴스 기사 데이터
 export const newsArticles: NewsArticle[] = [
   {
+    id: "26120901",
+    date: "2026년 12월 9일",
+    year: 2026,
+    title:
+      "[아이티비즈] 데이터메티카, 로봇 공급·소프트웨어 개발 연계…피지컬 AI 사업 영역 확대",
+    description:
+      "AI·데이터 전문기업 데이터메티카가 상용 로봇을 국내 기업과 기관에 공급하고, 활용 목적에 맞는 소프트웨어를 함께 개발·적용하는 방식으로 피지컬 AI 사업 영역을 넓힌다. 그동안 쌓아 온 AI 학습데이터 구축, AI 소프트웨어 개발, 디지털트윈 기술을 실제 장비와 산업 현장에 접목하는 것이 핵심이다. 앞으로 로봇 관련 연구개발과 실증 과제에 참여해 산업별 적용 경험을 쌓고, 현장 특화형 로봇 솔루션 사업으로 키워 나갈 계획이다.",
+    source: "https://www.it-b.co.kr/news/articleView.html?idxno=91044",
+    thumbnail: "/news/2026/26120901.avif",
+  },
+  {
     id: "26120801",
     date: "2026년 12월 8일",
     year: 2026,
