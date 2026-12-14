@@ -3,6 +3,7 @@
 import React, { useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { glassProducts } from "@/data";
 import { ArrowRightCircle } from "../Icons";
 import { MaskLine, useInView, useLineSwap, type LineTiming } from "./LineSwap";
@@ -21,6 +22,7 @@ export default function OurSmartGlasses() {
     TIMING
   );
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const router = useRouter();
   const [sectionRef, inView] = useInView<HTMLElement>();
 
   const onTabKeyDown = (e: React.KeyboardEvent) => {
@@ -172,8 +174,13 @@ export default function OurSmartGlasses() {
                   id={`glass-tab-${p.id}`}
                   aria-controls={`glass-slide-${p.id}`}
                   aria-selected={selected}
-                  tabIndex={selected ? 0 : -1}
-                  onClick={() => goTo(i)}
+                  // 모든 탭이 Tab 키로 차례대로 포커스되도록 tabIndex를 따로 주지 않는다 (방향키 이동도 함께 지원)
+                  // 이미 선택된 썸네일을 한 번 더 누르면 자세히보기와 같은 상세 페이지 탭으로 이동한다
+                  onClick={() =>
+                    selected
+                      ? router.push(`/smart-glasses?tab=${p.id}`)
+                      : goTo(i)
+                  }
                   // 선택: 메인 레드 테두리 / 비선택: 이름을 읽을 수 있는 회색, 호버 시 살짝 떠오름
                   className={`flex w-full cursor-pointer flex-col gap-[8px] rounded-[14px] border-2 bg-white px-[10px] pt-[10px] pb-[12px] text-left text-[14px] font-semibold transition-[color,border-color,transform,box-shadow] duration-200 motion-reduce:transition-none dark:bg-[#26272b] ${
                     selected

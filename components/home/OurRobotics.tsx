@@ -275,7 +275,7 @@ export default function OurRobotics() {
                 id={`robot-tab-${p.id}`}
                 aria-controls={`robot-slide-${p.id}`}
                 aria-selected={selected}
-                tabIndex={selected ? 0 : -1}
+                // 모든 탭이 Tab 키로 차례대로 포커스되도록 tabIndex를 따로 주지 않는다 (방향키 이동도 함께 지원)
                 onClick={() => goTo(i)}
                 className={`relative h-[44px] min-w-[110px] cursor-pointer px-[4px] text-left font-semibold transition-colors ${
                   selected
