@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import { useRouter, usePathname } from "next/navigation";
 import { ChevronRight, Close, Moon, Sun } from "./Icons";
@@ -51,6 +51,19 @@ export default function Gnb({
   // 데스크탑 드롭다운 / 모바일 드로어 하위 메뉴 펼침 상태
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [mobileGroupOpen, setMobileGroupOpen] = useState(false);
+  const dropdownRef = useRef<HTMLLIElement>(null);
+
+  // 데스크탑 드롭다운은 클릭으로만 연다(호버로 열지 않음). 열려 있을 때 바깥을 누르면 닫는다.
+  useEffect(() => {
+    if (!dropdownOpen) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (!dropdownRef.current?.contains(e.target as Node)) {
+        setDropdownOpen(false);
+      }
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, [dropdownOpen]);
 
   // 메뉴 열릴 때 스크롤 막기
   useEffect(() => {
@@ -129,11 +142,16 @@ export default function Gnb({
                 isNavGroup(item) ? (
                   <li
                     key={item.label}
+                    ref={dropdownRef}
                     className="relative"
-                    onMouseEnter={() => setDropdownOpen(true)}
-                    onMouseLeave={() => setDropdownOpen(false)}
                     onKeyDown={(e) => {
                       if (e.key === "Escape") setDropdownOpen(false);
+                    }}
+                    // 키보드로 메뉴 밖으로 포커스가 나가면 닫는다
+                    onBlur={(e) => {
+                      if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                        setDropdownOpen(false);
+                      }
                     }}
                   >
                     <button
@@ -142,6 +160,13 @@ export default function Gnb({
                       className="cursor-pointer flex items-center gap-[10px] text-[17px] font-semibold transition-colors duration-300"
                       style={{ color: dropdownOpen ? MAIN_COLOR : iconColor }}
                       onClick={() => setDropdownOpen((v) => !v)}
+                      // 닫혀 있을 때도 다른 메뉴처럼 호버 색은 준다 (열리지는 않음)
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.color = MAIN_COLOR;
+                      }}
+                      onMouseLeave={(e) => {
+                        if (!dropdownOpen) e.currentTarget.style.color = iconColor;
+                      }}
                     >
                       {item.label}
                       <ChevronRight
@@ -150,7 +175,7 @@ export default function Gnb({
                       />
                     </button>
 
-                    {/* 드롭다운 패널: pt로 버튼과 패널 사이 hover 끊김 방지 */}
+                    {/* 드롭다운 패널: 버튼을 클릭하면 열리고, 다시 클릭·바깥 클릭·Esc로 닫힌다 */}
                     <div
                       className="absolute left-1/2 top-full pt-[14px] transition-[opacity,transform] duration-200"
                       style={{
