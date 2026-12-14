@@ -303,7 +303,7 @@ export const skillData: SkillDataItem[] = [
 
 // 홈 로봇 섹션(OurRobotics) 제품 데이터
 export interface RobotProduct {
-  id: string; // 상세 페이지 앵커 id (/robotics#id)
+  id: string; // 상세 페이지 탭 id (/robotics?tab=id)
   name: string; // 영문 분류명: 배경 워드마크, 탭에 사용
   // 한글 타이틀: highlight는 다른 섹션 타이틀처럼 메인 컬러·굵게 강조 ("데이터로 설계하는 기술" 패턴)
   nameKo: { highlight: string; rest: string };
