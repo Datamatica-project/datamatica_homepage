@@ -20,6 +20,8 @@ export interface SkillDataItem {
   overview: string; // 사업 페이지 기술 설명 영역용
   imageSrc: string; // 홈 ourBusiness 슬라이더 썸네일
   imageSrcDetail?: string; // 사업 분야 페이지 메인 이미지 (없으면 imageSrc 사용)
+  // 제품 상세 페이지 경로. 있으면 사업 분야 탭에 "제품 소개 보기" 버튼과 "주요 제품" 카드를 보여 준다.
+  productHref?: string;
   projects: ProjectItem[];
 }
 
@@ -34,6 +36,7 @@ export const skillData: SkillDataItem[] = [
       "모듈형 로봇 TRON 2와 휴머노이드 로봇 OLI를 기반으로 순찰·점검·시설 관리 등 산업 현장에 맞는 로봇 솔루션을 제공합니다. 데이터메티카의 AI·소프트웨어 역량으로 고객 요구에 맞춘 기능 개발과 시스템 연동을 지원합니다.",
     imageSrc: "/business/robotics/thumbnail_home.png",
     imageSrcDetail: "/business/robotics/thumbnail_business.png",
+    productHref: "/robotics",
     projects: [],
   },
   {
@@ -45,6 +48,7 @@ export const skillData: SkillDataItem[] = [
       "실시간 번역·내비게이션을 지원하는 AI 글라스, PC·스마트폰과 연결해 눈앞에 대형 화면을 띄우는 AR 글라스, 카메라와 터치 조작을 갖춘 산업용 글라스까지 다양한 스마트 글라스를 공급합니다. 고객 요구에 맞춘 애플리케이션과 산업용 AI 기능을 추가로 개발해 현장 적용을 지원합니다.",
     imageSrc: "/business/smartGlasses/thumbnail_home.png",
     imageSrcDetail: "/business/smartGlasses/thumbnail_business.png",
+    productHref: "/smart-glasses",
     projects: [],
   },
   {
