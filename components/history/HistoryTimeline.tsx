@@ -179,7 +179,6 @@ export default function HistoryTimeline({ timeline }: HistoryTimelineProps) {
               ref={(node) => setSectionRef(yearData.year, node)}
               yearData={yearData}
               isLast={index === timeline.length - 1}
-              isLatestYear={index === 0}
               activeEmphasizedYear={activeEmphasizedYear}
             />
           ))}

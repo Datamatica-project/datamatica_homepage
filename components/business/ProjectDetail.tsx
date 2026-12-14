@@ -1,7 +1,7 @@
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { skillData, type SkillDataItem, type ProjectItem } from "@/data";
+import { type SkillDataItem, type ProjectItem } from "@/data";
 import { ArrowRightCircle } from "@/components/Icons";
 import ProjectImageGallery from "./ProjectImageGallery";
 

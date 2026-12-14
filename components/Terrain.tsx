@@ -20,7 +20,6 @@ const LOOK_AT = new THREE.Vector3(0, 2, -150);
 const FOG_NEAR = 120;
 const FOG_FAR = 800;
 const FOG_COLOR = 0x021012; // 다크 틸
-const TITLE_Z = -10; // 타이틀 월드 Z 좌표
 
 // --------------------
 // Types & Data
@@ -194,8 +193,6 @@ function createTile(initialWorldZ: number): Tile {
 // --------------------
 type HMapData = { pixels: Uint8ClampedArray; width: number; height: number };
 
-const HMAP_DEPTH = 800; // Z world units per image tile
-const HMAP_SCALE = 14; // heightmap amplitude (world units)
 const MAP_HEIGHT = 35;
 const CURVE = 1.8;
 const MAP_WORLD_LEN = 800; // heightmap 1장이 커버하는 Z 월드 길이

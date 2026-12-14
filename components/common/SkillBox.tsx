@@ -12,13 +12,11 @@ export default function SkillBox({
   description,
   imageSrc,
   href,
-  index = 0,
 }: {
   title: string;
   description: React.ReactNode;
   imageSrc: string;
   href?: string;
-  index?: number;
 }) {
   const cardRef = useRef<HTMLDivElement>(null);
 

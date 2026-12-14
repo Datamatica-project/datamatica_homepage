@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import { ChevronRight, Close, Moon, Sun } from "./Icons";
 import { FIRST_SECTION_ID } from "./home/constants";
@@ -112,7 +113,7 @@ export default function Gnb({
       >
         <div className="max-w-[1200px] mx-auto px-[24px] h-[64px] flex items-center justify-between">
           {/* 로고 – 클릭 시 페이지 최상단으로 스크롤 */}
-          <a
+          <Link
             href="/"
             onClick={(e) => {
               if (window.location.pathname === "/") {
@@ -133,7 +134,7 @@ export default function Gnb({
               }}
               priority
             />
-          </a>
+          </Link>
 
           {/* 데스크탑: 메뉴 + 테마 토글 */}
           <div className="hidden md:flex items-center gap-[36px]">
