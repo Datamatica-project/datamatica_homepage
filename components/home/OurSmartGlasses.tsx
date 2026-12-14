@@ -85,7 +85,7 @@ export default function OurSmartGlasses() {
           </div>
           <div className="order-5 min-[860px]:order-none">
             <Link
-              href={`/smart-glasses#${glassProducts[current].id}`}
+              href={`/smart-glasses?tab=${glassProducts[current].id}`}
               className="group/cta inline-flex min-[860px]:mt-[28px] min-h-[44px] items-center gap-[12px] text-[17px] font-semibold text-normal-text transition-colors duration-[250ms] hover:text-main focus-visible:text-main"
             >
               {/* 링크 자체에 transition-colors가 있어 페이드인은 안쪽 span에 둔다 */}

@@ -347,7 +347,7 @@ export const robotProducts: RobotProduct[] = [
 // 문구는 회의록 기준 요약. 스펙 수치는 제조사 공식 자료 확인 후에만 추가한다.
 // A03은 의료 효능(시력 개선·교정)으로 읽히지 않게 "습관 관리" 수준으로 쓴다.
 export interface GlassProduct {
-  id: string; // 상세 페이지 앵커 id (/smart-glasses#id)
+  id: string; // 상세 페이지 탭 id (/smart-glasses?tab=id)
   name: string; // 모델명: 제목·썸네일에 사용
   category: string; // 제품 분류: 상세 페이지 설명용, 홈에서는 이미지 대체 텍스트에만 사용
   image: string; // 1600x900 투명 배경, 같은 3/4 측면 각도로 통일
@@ -361,7 +361,21 @@ export const glassProducts: GlassProduct[] = [
     name: "V08 Pro",
     category: "AI 스마트 글라스",
     image: "/business/smartGlasses/v08pro.webp",
-    description: ["실시간 번역과 내비게이션을 눈앞에,", "필요한 기능은 맞춤 앱으로 더합니다."],
+    description: ["실시간 번역과 회의 기록을 눈앞에,", "필요한 기능은 맞춤 앱으로 더합니다."],
+  },
+  {
+    id: "ar40c",
+    name: "AR40-C",
+    category: "AR 디스플레이 글라스",
+    image: "/business/smartGlasses/ar40c.webp",
+    description: ["PC, 스마트폰, 태블릿에 연결하면", "눈앞에 큰 화면이 펼쳐집니다."],
+  },
+  {
+    id: "ar80c",
+    name: "AR80-C",
+    category: "AR 디스플레이 글라스",
+    image: "/business/smartGlasses/ar80c.webp",
+    description: ["투명 렌즈의 연결형 글라스로", "업무와 멀티미디어를 큰 화면에 담습니다."],
   },
   {
     id: "ar10w",
@@ -376,20 +390,6 @@ export const glassProducts: GlassProduct[] = [
     category: "어린이 습관 관리 글라스",
     image: "/business/smartGlasses/a03.webp",
     description: ["너무 가까이 보거나 자세가 흐트러지면", "렌즈가 흐려져 바른 습관을 돕습니다."],
-  },
-  {
-    id: "ar40c",
-    name: "AR40-C",
-    category: "AR 디스플레이 글라스",
-    image: "/business/smartGlasses/ar40c.webp",
-    description: ["PC, 스마트폰, 게임기에 연결하면", "눈앞에 큰 화면이 펼쳐집니다."],
-  },
-  {
-    id: "ar80c",
-    name: "AR80-C",
-    category: "AR 디스플레이 글라스",
-    image: "/business/smartGlasses/ar80c.webp",
-    description: ["투명 렌즈의 연결형 글라스로", "업무와 멀티미디어를 큰 화면에 담습니다."],
   },
   {
     id: "foldx86",
