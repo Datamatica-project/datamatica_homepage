@@ -101,6 +101,7 @@ export default function OurSmartGlasses() {
               </span>
             </Link>
             <PurchaseInquiry
+              productId={glassProducts[current].id}
               className={fadeIn}
               style={{ transitionDelay: inView ? "380ms" : "0ms" }}
             />

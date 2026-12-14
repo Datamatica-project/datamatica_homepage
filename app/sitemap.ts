@@ -11,6 +11,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/smart-glasses`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.8 },
     { url: `${SITE_URL}/news`, lastModified: new Date(), changeFrequency: "daily", priority: 0.8 },
     { url: `${SITE_URL}/history`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.6 },
+    { url: `${SITE_URL}/inquiry`, lastModified: new Date(), changeFrequency: "yearly", priority: 0.5 },
   ];
 
   const projectRoutes: MetadataRoute.Sitemap = skillData.flatMap((skill) =>

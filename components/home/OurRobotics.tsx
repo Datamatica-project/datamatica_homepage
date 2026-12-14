@@ -151,6 +151,7 @@ export default function OurRobotics() {
               </span>
             </Link>
             <PurchaseInquiry
+              productId={robotProducts[current].id}
               className={fadeIn}
               style={{ transitionDelay: inView ? "380ms" : "0ms" }}
             />
