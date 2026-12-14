@@ -24,7 +24,7 @@ const VISIBLE_COUNT_DESKTOP = 3;
 export default function OurProjects() {
   const [activeIdx, setActiveIdx] = useState(0);
   const [hovered, setHovered] = useState(false);
-  const [tabOffset, setTabOffset] = useState(0);
+  const [rawTabOffset, setTabOffset] = useState(0);
   const [visibleCount, setVisibleCount] = useState(VISIBLE_COUNT_DESKTOP);
 
   useEffect(() => {
@@ -36,11 +36,11 @@ export default function OurProjects() {
     return () => mq.removeEventListener("change", handler);
   }, []);
 
-  useEffect(() => {
-    setTabOffset((prev) =>
-      Math.min(prev, Math.max(0, PROJECTS.length - visibleCount))
-    );
-  }, [visibleCount]);
+  // 화면 폭이 바뀌어 보이는 탭 수가 늘어도 넘긴 위치가 범위를 넘지 않게, 저장값 대신 계산값을 쓴다
+  const tabOffset = Math.min(
+    rawTabOffset,
+    Math.max(0, PROJECTS.length - visibleCount)
+  );
 
   const active = PROJECTS[activeIdx];
   const canScrollLeft = tabOffset > 0;
@@ -70,7 +70,7 @@ export default function OurProjects() {
       <div className="flex items-end mt-[30px] md:mt-[50px] gap-[8px]">
         {canScrollLeft && (
           <button
-            onClick={() => setTabOffset((prev) => prev - 1)}
+            onClick={() => setTabOffset(tabOffset - 1)}
             className="pb-[14px] text-black dark:text-white cursor-pointer"
           >
             <ChevronLeft size={23} />
@@ -109,7 +109,7 @@ export default function OurProjects() {
 
         {canScrollRight && (
           <button
-            onClick={() => setTabOffset((prev) => prev + 1)}
+            onClick={() => setTabOffset(tabOffset + 1)}
             className="pb-[14px] text-black dark:text-white cursor-pointer"
           >
             <ChevronRight size={23} />

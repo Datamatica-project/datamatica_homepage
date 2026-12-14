@@ -140,7 +140,7 @@ export default function BusinessContent() {
   const [activeId, setActiveId] = useState(initialId);
   const active = skillData.find((s) => s.id === activeId) ?? skillData[0];
 
-  const [tabOffset, setTabOffset] = useState(0);
+  const [rawTabOffset, setTabOffset] = useState(0);
   const [visibleCount, setVisibleCount] = useState(VISIBLE_COUNT_DESKTOP);
 
   useEffect(() => {
@@ -154,11 +154,9 @@ export default function BusinessContent() {
     return () => mq.removeEventListener("change", handler);
   }, []);
 
-  useEffect(() => {
-    setTabOffset((prev) =>
-      Math.min(prev, Math.max(0, skillData.length - visibleCount))
-    );
-  }, [visibleCount]);
+  // 화면 폭이 바뀌어 보이는 탭 수가 늘어도 넘긴 위치가 범위를 넘지 않게, 저장값 대신 계산값을 쓴다
+  const maxTabOffset = Math.max(0, skillData.length - visibleCount);
+  const tabOffset = Math.min(rawTabOffset, maxTabOffset);
 
   const canScrollLeft = tabOffset > 0;
   const canScrollRight = tabOffset + visibleCount < skillData.length;
@@ -166,11 +164,10 @@ export default function BusinessContent() {
   const scrollTabs = (direction: "left" | "right") => {
     // 1개는 겹쳐 보이게 두고 나머지(visibleCount - 1)개를 새로 노출
     const step = Math.max(1, visibleCount - 1);
-    const max = Math.max(0, skillData.length - visibleCount);
-    setTabOffset((prev) =>
+    setTabOffset(
       direction === "left"
-        ? Math.max(0, prev - step)
-        : Math.min(max, prev + step)
+        ? Math.max(0, tabOffset - step)
+        : Math.min(maxTabOffset, tabOffset + step)
     );
   };
 

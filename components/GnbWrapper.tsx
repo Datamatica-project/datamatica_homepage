@@ -14,10 +14,7 @@ export default function GnbWrapper() {
   const [firstSectionInView, setFirstSectionInView] = useState(false);
 
   useEffect(() => {
-    if (!isMainPage) {
-      setOverlayOpacity(1);
-      return;
-    }
+    if (!isMainPage) return;
 
     const handleScroll = () => {
       const vh = window.innerHeight;
@@ -57,7 +54,9 @@ export default function GnbWrapper() {
     return () => observer.disconnect();
   }, [isMainPage]);
 
-  const effectiveOpacity = firstSectionInView ? 1 : overlayOpacity;
+  // 홈이 아닌 페이지는 처음부터 불투명. 홈에서는 스크롤 위치와 첫 섹션 노출 여부로 정한다
+  const effectiveOpacity =
+    !isMainPage || firstSectionInView ? 1 : overlayOpacity;
 
   return (
     <Gnb

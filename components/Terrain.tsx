@@ -7,7 +7,6 @@ import { createNoise2D } from "simplex-noise";
 import { EffectComposer, Vignette, SMAA } from "@react-three/postprocessing";
 import SunriseGlow from "./SunriseGlow";
 import { DataBeacon } from "./DataBeacon";
-import { GlobeParticlesScene } from "./GlobeParticles";
 
 const SEG_LEN = 600;
 const WIDTH = 220;
@@ -1286,13 +1285,7 @@ function TerrainScene({
 
       {/* 하늘 요소 */}
       <Stars isDark={isDark} />
-      {isDark ? (
-        <SunriseGlow />
-      ) : (
-        <group position={[0, 66, -300]} scale={[18, 18, 18]}>
-          <GlobeParticlesScene />
-        </group>
-      )}
+      <SunriseGlow />
 
       {/* 지형 타일 */}
       {tiles.map((tile, i) => (

@@ -15,13 +15,17 @@ const COUNT_DURATION = 1500;
 
 function useCountUp(target: number, start: boolean) {
   const [value, setValue] = useState(0);
+  const [prevStart, setPrevStart] = useState(start);
   const rafRef = useRef<number>(0);
 
+  // 화면 밖으로 나가면(start=false) 다음에 다시 0부터 올라가도록, effect 대신 렌더 중에 초기화한다
+  if (start !== prevStart) {
+    setPrevStart(start);
+    if (!start) setValue(0);
+  }
+
   useEffect(() => {
-    if (!start) {
-      setValue(0);
-      return;
-    }
+    if (!start) return;
 
     const startTime = performance.now();
 

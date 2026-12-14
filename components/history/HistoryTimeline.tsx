@@ -53,8 +53,6 @@ export default function HistoryTimeline({ timeline }: HistoryTimelineProps) {
   useEffect(() => {
     if (!timeline.length) return;
 
-    setActiveYear(timeline[0].year);
-
     const observer = new IntersectionObserver(
       (entries) => {
         const visibleEntries = entries
