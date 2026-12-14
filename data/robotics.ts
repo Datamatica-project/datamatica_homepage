@@ -43,7 +43,7 @@ interface RobotDetailContent {
   specMore: SpecRow[]; // "전체 스펙 보기"를 펼치면 보이는 행
   scenes?: RobotScene[];
   // 현장 시나리오 영상 경로 (예: "/business/robotics/tron2.mp4").
-  // 값을 넣으면 장면 위에 재생 버튼이 나타난다.
+  // 값이 없으면 현장 시나리오 섹션 전체를 숨긴다. 값을 넣으면 섹션이 나타나고 장면 위에 재생 버튼이 생긴다.
   sceneVideo?: string;
 }
 

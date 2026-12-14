@@ -62,7 +62,8 @@ export default function RobotPanel({ robot }: { robot: RobotDetail }) {
         source="출처: LimX Dynamics 공식 스펙 · 사용 환경과 버전에 따라 달라질 수 있습니다."
       />
 
-      {robot.scenes && (
+      {/* 현장 시나리오는 편집 영상이 준비된 뒤(sceneVideo 값이 생기면) 공개한다 */}
+      {robot.scenes && robot.sceneVideo && (
         <div className="mt-[56px]">
           <h3 className={PANEL_H3_CLASS}>현장 시나리오</h3>
           <SceneGallery scenes={robot.scenes} video={robot.sceneVideo} />
