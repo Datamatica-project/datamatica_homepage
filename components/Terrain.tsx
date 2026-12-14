@@ -798,7 +798,7 @@ function DeckOverlay({
       ro.disconnect();
       window.removeEventListener("scroll", onScrollParticle);
     };
-  }, []);
+  }, [scrollEndVh]);
 
   if (!isDark) return null;
 
@@ -1138,6 +1138,7 @@ function TerrainScene({
   }, [heightAt]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/immutability -- three.js 장면(scene)은 React 상태가 아니라 직접 설정하는 객체다
     scene.fog = new THREE.Fog(FOG_COLOR, FOG_NEAR, FOG_FAR);
     camera.position.set(0, CAM_Y, CAM_Z_BASE);
     camera.lookAt(LOOK_AT);
@@ -1166,6 +1167,10 @@ function TerrainScene({
     [tiles, heightAt]
   );
 
+  /* eslint-disable react-hooks/immutability --
+     useFrame은 React 렌더 밖에서 매 프레임 실행되는 three.js 애니메이션 루프다.
+     카메라·머티리얼·그룹 위치를 직접 바꾸는 것이 react-three-fiber의 권장 방식이라
+     (상태로 바꾸면 매 프레임 리렌더가 일어난다) 이 블록에서만 규칙을 끈다. */
   useFrame(({ clock }) => {
     // 테마 진행값 lerp
     const target = isDark ? 0 : 1;
@@ -1249,6 +1254,7 @@ function TerrainScene({
     camera.position.z += camDiff * 0.1;
     recycleIfNeeded(camera.position.z);
   });
+  /* eslint-enable react-hooks/immutability */
 
   return (
     <>
