@@ -6,6 +6,7 @@ import NextButton from "@/components/home/NextButton";
 import dynamic from "next/dynamic";
 import { useState, useEffect } from "react";
 import { useTheme } from "@/components/ThemeProvider";
+import { INTRO_WALL_COLOR } from "@/components/home/constants";
 
 const Terrain = dynamic(() => import("@/components/Terrain"), { ssr: false });
 
@@ -41,9 +42,13 @@ export default function HomeClient() {
   return (
     <main className="bg-[#F6F7F9] dark:bg-[#1c1c1e]">
       <NextButton />
+      {/* 인트로 종료 오버레이: 로보틱스 섹션 상단 벽 색으로 덮어 경계 없이 이어지게 한다 */}
       <div
-        className="fixed inset-0 z-10 bg-[#F6F7F9] dark:bg-[#1c1c1e] pointer-events-none"
-        style={{ opacity: overlayOpacity }}
+        className="fixed inset-0 z-10 pointer-events-none"
+        style={{
+          opacity: overlayOpacity,
+          backgroundColor: isDark ? INTRO_WALL_COLOR.dark : INTRO_WALL_COLOR.light,
+        }}
       />
 
       <section

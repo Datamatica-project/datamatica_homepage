@@ -121,13 +121,12 @@ function HistoryMonthBlock({
 interface HistoryYearSectionProps {
   yearData: HistoryTimelineYear;
   isLast?: boolean;
-  isLatestYear?: boolean;
   activeEmphasizedYear: number | null;
 }
 
 const HistoryYearSection = React.forwardRef<HTMLElement, HistoryYearSectionProps>(
   function HistoryYearSection(
-    { yearData, isLast = false, isLatestYear = false, activeEmphasizedYear },
+    { yearData, isLast = false, activeEmphasizedYear },
     ref
   ) {
     const isEmphasized = activeEmphasizedYear === yearData.year;

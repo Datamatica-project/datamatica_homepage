@@ -7,14 +7,16 @@ import SectionTitle from "../common/SectionTitle";
 import { ChevronLeft, ChevronRight } from "../Icons";
 import { skillData } from "@/data";
 
-// 각 사업 분야의 가장 최근 프로젝트(첫 번째) 1개씩 추출 (프로젝트 없는 사업 제외)
+// 전체 사업 분야의 프로젝트를 모아 수행 날짜 최신순으로 정렬 (사업 분야 중복 허용)
 const PROJECTS = skillData
-  .filter((skill) => skill.projects.length > 0)
-  .map((skill) => ({
-    tab: skill.title,
-    skillId: skill.id,
-    project: skill.projects[0],
-  }));
+  .flatMap((skill) =>
+    skill.projects.map((project) => ({
+      tab: skill.title,
+      skillId: skill.id,
+      project,
+    }))
+  )
+  .sort((a, b) => (a.project.date < b.project.date ? 1 : -1));
 
 const VISIBLE_COUNT_MOBILE = 2;
 const VISIBLE_COUNT_DESKTOP = 3;
@@ -22,7 +24,7 @@ const VISIBLE_COUNT_DESKTOP = 3;
 export default function OurProjects() {
   const [activeIdx, setActiveIdx] = useState(0);
   const [hovered, setHovered] = useState(false);
-  const [tabOffset, setTabOffset] = useState(0);
+  const [rawTabOffset, setTabOffset] = useState(0);
   const [visibleCount, setVisibleCount] = useState(VISIBLE_COUNT_DESKTOP);
 
   useEffect(() => {
@@ -34,11 +36,11 @@ export default function OurProjects() {
     return () => mq.removeEventListener("change", handler);
   }, []);
 
-  useEffect(() => {
-    setTabOffset((prev) =>
-      Math.min(prev, Math.max(0, PROJECTS.length - visibleCount))
-    );
-  }, [visibleCount]);
+  // 화면 폭이 바뀌어 보이는 탭 수가 늘어도 넘긴 위치가 범위를 넘지 않게, 저장값 대신 계산값을 쓴다
+  const tabOffset = Math.min(
+    rawTabOffset,
+    Math.max(0, PROJECTS.length - visibleCount)
+  );
 
   const active = PROJECTS[activeIdx];
   const canScrollLeft = tabOffset > 0;
@@ -68,7 +70,7 @@ export default function OurProjects() {
       <div className="flex items-end mt-[30px] md:mt-[50px] gap-[8px]">
         {canScrollLeft && (
           <button
-            onClick={() => setTabOffset((prev) => prev - 1)}
+            onClick={() => setTabOffset(tabOffset - 1)}
             className="pb-[14px] text-black dark:text-white cursor-pointer"
           >
             <ChevronLeft size={23} />
@@ -85,17 +87,18 @@ export default function OurProjects() {
           >
             {PROJECTS.map((p, i) => (
               <button
-                key={p.skillId}
+                key={p.project.id}
                 onClick={() => { setActiveIdx(i); setHovered(false); }}
                 className={
-                  "pb-[14px] text-[13px] md:text-[18px] transition-colors relative whitespace-nowrap " +
+                  "pb-[14px] px-[4px] text-[13px] md:text-[18px] transition-colors relative truncate " +
                   (activeIdx === i
                     ? "text-normal-text font-bold cursor-default"
                     : "text-description font-medium hover:text-normal-text cursor-pointer")
                 }
                 style={{ width: `${100 / PROJECTS.length}%` }}
+                title={p.project.title}
               >
-                {p.tab}
+                {p.project.title}
                 {activeIdx === i && (
                   <span className="absolute bottom-0 left-0 w-full h-[2px] bg-normal-text rounded-full origin-center animate-[expandX_0.3s_ease-out_forwards]" />
                 )}
@@ -106,7 +109,7 @@ export default function OurProjects() {
 
         {canScrollRight && (
           <button
-            onClick={() => setTabOffset((prev) => prev + 1)}
+            onClick={() => setTabOffset(tabOffset + 1)}
             className="pb-[14px] text-black dark:text-white cursor-pointer"
           >
             <ChevronRight size={23} />
@@ -125,6 +128,7 @@ export default function OurProjects() {
           src={active.project.image || "/header/datamatica_logo.png"}
           alt={active.project.title}
           fill
+          style={{ objectPosition: active.project.imagePosition }}
           className={`object-cover transition-transform duration-500 ${hovered ? "scale-105" : "scale-100"}`}
         />
 

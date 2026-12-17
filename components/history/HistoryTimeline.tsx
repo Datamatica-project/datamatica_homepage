@@ -53,8 +53,6 @@ export default function HistoryTimeline({ timeline }: HistoryTimelineProps) {
   useEffect(() => {
     if (!timeline.length) return;
 
-    setActiveYear(timeline[0].year);
-
     const observer = new IntersectionObserver(
       (entries) => {
         const visibleEntries = entries
@@ -179,7 +177,6 @@ export default function HistoryTimeline({ timeline }: HistoryTimelineProps) {
               ref={(node) => setSectionRef(yearData.year, node)}
               yearData={yearData}
               isLast={index === timeline.length - 1}
-              isLatestYear={index === 0}
               activeEmphasizedYear={activeEmphasizedYear}
             />
           ))}

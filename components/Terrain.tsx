@@ -7,7 +7,6 @@ import { createNoise2D } from "simplex-noise";
 import { EffectComposer, Vignette, SMAA } from "@react-three/postprocessing";
 import SunriseGlow from "./SunriseGlow";
 import { DataBeacon } from "./DataBeacon";
-import { GlobeParticlesScene } from "./GlobeParticles";
 
 const SEG_LEN = 600;
 const WIDTH = 220;
@@ -20,52 +19,67 @@ const LOOK_AT = new THREE.Vector3(0, 2, -150);
 const FOG_NEAR = 120;
 const FOG_FAR = 800;
 const FOG_COLOR = 0x021012; // 다크 틸
-const TITLE_Z = -10; // 타이틀 월드 Z 좌표
 
 // --------------------
 // Types & Data
 // --------------------
 type HeightFn = (x: number, z: number) => number;
 
+// 카메라 최대 도달 z ≈ 15 - innerHeight * 0.2 (작은 화면 700px 기준 약 -125)
+// 마지막 노드가 -108을 넘지 않도록 -30 ~ -108 범위 안에서 간격을 나눠 배치한다.
 const TECH_NODES = [
   {
-    name: "AI 모델 개발",
-    code: "SYS.01 / AI Model Development",
+    name: "로보틱스",
+    code: "SYS.01 / Robotics",
     x: -9,
     z: -30,
     yOffset: -5,
   },
   {
-    name: "소프트웨어 개발",
-    code: "SYS.02 / Software Development",
+    name: "스마트 글라스",
+    code: "SYS.02 / Smart Glasses",
     x: 10,
-    z: -38,
+    z: -40,
+    yOffset: -5,
+  },
+  {
+    name: "AI 모델 개발",
+    code: "SYS.03 / AI Model Development",
+    x: -10,
+    z: -51,
+    yOffset: -5,
+  },
+  {
+    name: "소프트웨어 개발",
+    code: "SYS.04 / Software Development",
+    x: 10,
+    z: -62,
     yOffset: -5,
   },
   {
     name: "데이터 라벨링",
-    code: "SYS.03 / Data Annotation",
+    code: "SYS.05 / Data Annotation",
     x: -10,
-    z: -55,
+    z: -73,
     yOffset: -4,
   },
   {
     name: "고정밀 지도",
-    code: "SYS.04 / HD MAP",
+    code: "SYS.06 / HD MAP",
     x: 10,
-    z: -72,
+    z: -84,
     yOffset: -5,
   },
   {
     name: "차량용 SW 검증 시스템",
-    code: "SYS.05 / Autonomous Driving Control",
+    code: "SYS.07 / Autonomous Driving Control",
     x: -10,
-    z: -90,
+    z: -96,
     yOffset: -5,
   },
   {
     name: "디지털 트윈",
-    code: "SYS.06 / Digital Twin",
+    code: "SYS.08 / Digital Twin",
     x: 10,
     z: -108,
     yOffset: -5,
@@ -178,8 +192,6 @@ function createTile(initialWorldZ: number): Tile {
 // --------------------
 type HMapData = { pixels: Uint8ClampedArray; width: number; height: number };
 
-const HMAP_DEPTH = 800; // Z world units per image tile
-const HMAP_SCALE = 14; // heightmap amplitude (world units)
 const MAP_HEIGHT = 35;
 const CURVE = 1.8;
 const MAP_WORLD_LEN = 800; // heightmap 1장이 커버하는 Z 월드 길이
@@ -786,7 +798,7 @@ function DeckOverlay({
       ro.disconnect();
       window.removeEventListener("scroll", onScrollParticle);
     };
-  }, []);
+  }, [scrollEndVh]);
 
   if (!isDark) return null;
 
@@ -1126,6 +1138,7 @@ function TerrainScene({
   }, [heightAt]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/immutability -- three.js 장면(scene)은 React 상태가 아니라 직접 설정하는 객체다
     scene.fog = new THREE.Fog(FOG_COLOR, FOG_NEAR, FOG_FAR);
     camera.position.set(0, CAM_Y, CAM_Z_BASE);
     camera.lookAt(LOOK_AT);
@@ -1154,6 +1167,10 @@ function TerrainScene({
     [tiles, heightAt]
   );
 
+  /* eslint-disable react-hooks/immutability --
+     useFrame은 React 렌더 밖에서 매 프레임 실행되는 three.js 애니메이션 루프다.
+     카메라·머티리얼·그룹 위치를 직접 바꾸는 것이 react-three-fiber의 권장 방식이라
+     (상태로 바꾸면 매 프레임 리렌더가 일어난다) 이 블록에서만 규칙을 끈다. */
   useFrame(({ clock }) => {
     // 테마 진행값 lerp
     const target = isDark ? 0 : 1;
@@ -1173,7 +1190,7 @@ function TerrainScene({
     const camDiff = targetZ - camera.position.z;
     const isCamStable = Math.abs(camDiff) < 0.01;
 
-    // 비콘 bob 애니메이션 (6개 → 단일 루프)
+    // 비콘 bob 애니메이션 (전체 노드 → 단일 루프)
     const elapsed = clock.elapsedTime;
     for (let i = 0; i < TECH_NODES.length; i++) {
       const g = beaconGroupRefs[i].current;
@@ -1237,6 +1254,7 @@ function TerrainScene({
     camera.position.z += camDiff * 0.1;
     recycleIfNeeded(camera.position.z);
   });
+  /* eslint-enable react-hooks/immutability */
 
   return (
     <>
@@ -1273,13 +1291,7 @@ function TerrainScene({
 
       {/* 하늘 요소 */}
       <Stars isDark={isDark} />
-      {isDark ? (
-        <SunriseGlow />
-      ) : (
-        <group position={[0, 66, -300]} scale={[18, 18, 18]}>
-          <GlobeParticlesScene />
-        </group>
-      )}
+      <SunriseGlow />
 
       {/* 지형 타일 */}
       {tiles.map((tile, i) => (

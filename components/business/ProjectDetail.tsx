@@ -1,7 +1,7 @@
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { skillData, type SkillDataItem, type ProjectItem } from "@/data";
+import { type SkillDataItem, type ProjectItem } from "@/data";
 import { ArrowRightCircle } from "@/components/Icons";
 import ProjectImageGallery from "./ProjectImageGallery";
 
@@ -22,6 +22,7 @@ function RelatedCard({
       <div className="relative w-full aspect-16/10 overflow-hidden bg-[#f0f0f0] dark:bg-[#323234]">
         <Image
           src={project.image || FALLBACK_IMAGE}
+          style={{ objectPosition: project.imagePosition }}
           alt={project.title}
           fill
           className="object-cover transition-transform duration-500 group-hover:scale-105"
@@ -58,6 +59,7 @@ export default function ProjectDetail({
       <div className="relative w-full aspect-[338/177] rounded-[20px] overflow-hidden bg-[#f0f0f0] dark:bg-[#282829] mb-[56px] md:mb-[72px]">
         <Image
           src={project.image || FALLBACK_IMAGE}
+          style={{ objectPosition: project.imagePosition }}
           alt={project.title}
           fill
           priority

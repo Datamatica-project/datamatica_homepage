@@ -61,3 +61,21 @@ body {
     transform: translateX(-50%);
   }
 }
+
+/* 로보틱스 상세 탭 패널 등장 */
+@keyframes panelIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+/* 홈 로봇 섹션 탭 진행 바 */
+@keyframes progressFill {
+  from {
+    width: 0;
+  }
+  to {
+    width: 100%;
+  }
+}

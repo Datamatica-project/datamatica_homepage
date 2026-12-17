@@ -191,7 +191,6 @@ export default function OurBusiness() {
           {skillData.map((item, index) => (
             <SkillBox
               key={`${item.title}-${index}`}
-              index={index}
               title={item.title}
               description={renderDescriptionWithBr(item.description)}
               imageSrc={item.imageSrc}

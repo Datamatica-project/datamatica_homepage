@@ -1,8 +1,11 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import { FIRST_SECTION_ID, GNB_HEIGHT } from "./constants";
 
 const SECTION_IDS = [
+  FIRST_SECTION_ID,
+  "section-glasses",
   "section-business",
   "section-projects",
   "section-clients",
@@ -29,17 +32,17 @@ export default function NextButton() {
   const handleClick = useCallback(() => {
     const vh = window.innerHeight;
     const sy = window.scrollY;
-    const businessSection = document.getElementById("section-business");
+    const firstSection = document.getElementById(FIRST_SECTION_ID);
 
-    if (!businessSection) {
+    if (!firstSection) {
       return;
     }
 
-    const businessTop = businessSection.getBoundingClientRect().top;
+    const firstTop = firstSection.getBoundingClientRect().top;
 
-    // 첫 섹션보다 위에 있으면 section-business 상단으로 이동한다.
-    if (businessTop > 0) {
-      const targetTop = sy + businessTop;
+    // 첫 섹션보다 위에 있으면 첫 섹션 상단으로 이동한다.
+    if (firstTop > GNB_HEIGHT) {
+      const targetTop = sy + firstTop - GNB_HEIGHT;
       window.scrollTo({ top: targetTop, behavior: "smooth" });
       return;
     }
