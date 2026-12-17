@@ -3,8 +3,8 @@ import Image from "next/image";
 import type { RobotDetail } from "@/data/robotics";
 import FeatureGrid from "./FeatureGrid";
 import PanelIntro from "./PanelIntro";
-import SceneGallery from "./SceneGallery";
 import SpecSection, { PANEL_H3_CLASS } from "./SpecSection";
+import VideoChapters from "./VideoChapters";
 import { Reveal, RevealItem } from "./Reveal";
 
 // 제품 탭 = 인트로 + 형태(디테일) 카드 + 특징 + 스펙 + 현장 시나리오
@@ -62,11 +62,11 @@ export default function RobotPanel({ robot }: { robot: RobotDetail }) {
         source="출처: LimX Dynamics 공식 스펙 · 사용 환경과 버전에 따라 달라질 수 있습니다."
       />
 
-      {/* 현장 시나리오는 편집 영상이 준비된 뒤(sceneVideo 값이 생기면) 공개한다 */}
-      {robot.scenes && robot.sceneVideo && (
+      {/* 현장 시나리오는 영상(sceneVideo)이 있는 제품만 보여 준다 */}
+      {robot.sceneVideo && (
         <div className="mt-[56px]">
           <h3 className={PANEL_H3_CLASS}>현장 시나리오</h3>
-          <SceneGallery scenes={robot.scenes} video={robot.sceneVideo} />
+          <VideoChapters video={robot.sceneVideo} />
         </div>
       )}
     </>
