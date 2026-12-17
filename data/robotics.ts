@@ -28,11 +28,25 @@ export interface RobotForm {
 export type { SpecRow };
 export type RobotFeature = ProductFeature;
 
-export interface RobotScene {
-  image: string;
+// 챕터 아이콘 종류. 아이콘 모양은 VideoChapters.tsx에 있다.
+export type ChapterIcon =
+  | "patrol"
+  | "inspection"
+  | "manipulation"
+  | "mobility"
+  | "charging";
+
+export interface VideoChapter {
+  icon: ChapterIcon;
   name: string;
-  shortName?: string; // 모바일 한 줄 탭용 짧은 이름
+  start: number; // 시작 시각(초). 끝은 다음 챕터의 start(마지막은 영상 끝)
   description: string;
+}
+
+export interface SceneVideo {
+  src: string;
+  poster: string; // 재생 전에 보이는 정지 화면
+  chapters: VideoChapter[];
 }
 
 interface RobotDetailContent {
@@ -41,10 +55,8 @@ interface RobotDetailContent {
   features: RobotFeature[];
   spec: SpecRow[]; // 항상 보이는 핵심 행
   specMore: SpecRow[]; // "전체 스펙 보기"를 펼치면 보이는 행
-  scenes?: RobotScene[];
-  // 현장 시나리오 영상 경로 (예: "/business/robotics/tron2.mp4").
-  // 값이 없으면 현장 시나리오 섹션 전체를 숨긴다. 값을 넣으면 섹션이 나타나고 장면 위에 재생 버튼이 생긴다.
-  sceneVideo?: string;
+  // 현장 시나리오 영상. 값이 없으면 현장 시나리오 섹션 전체를 숨긴다.
+  sceneVideo?: SceneVideo;
 }
 
 // description은 홈용(줄 단위 배열) 대신 상세용 문장으로 바꿔 쓴다
@@ -118,29 +130,48 @@ const DETAILS: Record<RobotId, RobotDetailContent> = {
       ["연산", "Intel Core Ultra, 2TB"],
       ["개발 환경", "Python, C++, ROS1/ROS2"],
     ],
-    scenes: [
-      {
-        image: `${IMAGE_DIR}/scene-patrol.webp`,
-        name: "자율 순찰",
-        description: "지하 공동구를 스스로 이동",
-      },
-      {
-        image: `${IMAGE_DIR}/scene-detect.webp`,
-        name: "이상 감지",
-        description: "설비 상태를 인식하고 판단",
-      },
-      {
-        image: `${IMAGE_DIR}/scene-manip.webp`,
-        name: "팔로 조작",
-        description: "현장에서 직접 조치",
-      },
-      {
-        image: `${IMAGE_DIR}/scene-dock.webp`,
-        name: "자율 복귀·충전",
-        shortName: "복귀·충전",
-        description: "무인 순찰 루프 완성",
-      },
-    ],
+    // 원본: 로봇&글라스/영상/Tron2 Video.mp4 (1080p 113MB) → 720p로 다시 압축
+    sceneVideo: {
+      src: "/business/robotics/tron2.mp4",
+      poster: "/business/robotics/tron2-poster.webp",
+      chapters: [
+        {
+          icon: "patrol",
+          name: "자율 순찰",
+          start: 0,
+          description:
+            "주변 환경을 인식하고 산업시설 내 순찰 경로를 자율적으로 이동합니다.",
+        },
+        {
+          icon: "inspection",
+          name: "지능형 설비 점검",
+          start: 18,
+          description:
+            "다양한 센서와 열화상 카메라를 활용해 주요 시설 및 설비를 점검합니다.",
+        },
+        {
+          icon: "manipulation",
+          name: "능동형 설비 조작",
+          start: 34,
+          description:
+            "로봇팔과 유연한 자세 제어를 통해 현장 설비 점검 및 조작을 수행합니다.",
+        },
+        {
+          icon: "mobility",
+          name: "복합 환경 주행",
+          start: 63,
+          description:
+            "협소한 통로, 급격한 방향 전환, 계단 등 다양한 환경에서 이동합니다.",
+        },
+        {
+          icon: "charging",
+          name: "자율 복귀 및 충전",
+          start: 89,
+          description:
+            "배터리 잔량을 감지하고 충전 스테이션으로 스스로 복귀하여 충전합니다.",
+        },
+      ],
+    },
   },
   oli: {
     description:
