@@ -14,10 +14,12 @@ const SeenContext = createContext(false);
 export function Reveal({
   as: Tag = "ul",
   className,
+  style,
   children,
 }: {
   as?: "ul" | "div";
   className?: string;
+  style?: React.CSSProperties;
   children: React.ReactNode;
 }) {
   const ref = useRef<HTMLElement | null>(null);
@@ -45,6 +47,7 @@ export function Reveal({
           ref.current = el;
         }}
         className={className}
+        style={style}
       >
         {children}
       </Tag>

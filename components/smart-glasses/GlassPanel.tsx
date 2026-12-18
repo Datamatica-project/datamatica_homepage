@@ -1,10 +1,11 @@
 import React from "react";
 import Image from "next/image";
 import {
+  GLASS_ICONS,
   PC_CARD_TEXT,
   getGlassDetail,
-  glassUses,
   type GlassDetail,
+  type GlassFunction,
 } from "@/data/smartGlasses";
 import FeatureGrid from "@/components/robotics/FeatureGrid";
 import InquiryBanner from "@/components/robotics/InquiryBanner";
@@ -12,7 +13,6 @@ import { InquiryCtaLink } from "@/components/robotics/InquiryCta";
 import PanelIntro from "@/components/robotics/PanelIntro";
 import { Reveal, RevealItem } from "@/components/robotics/Reveal";
 import SpecSection, { PANEL_H3_CLASS } from "@/components/robotics/SpecSection";
-import GlassDevSection from "./GlassDevSection";
 import { GlassTabLink } from "./GlassTabs";
 
 // AR 글라스 탭 하단: 함께 쓰는 미니 PC 카드 → 누르면 FoldX86 탭으로 이동
@@ -61,17 +61,31 @@ function PcCard() {
   );
 }
 
-// 산업용(AR10-W) 탭: 사양 표 대신 활용 분야 카드
-function UsesBlock({ note }: { note?: string }) {
+const CARD_CLASS =
+  "border border-[#e8e8e8] bg-white dark:border-[#3c3c3e] dark:bg-[#282829]";
+
+// 주요 기능: 픽토그램 카드. 6개 이상이면 두 줄로 나눠 카드가 너무 좁아지지 않게 한다.
+// 모바일은 2열, 홀수 개면 마지막 카드가 한 줄을 다 쓴다.
+function FunctionCards({
+  items,
+  note,
+}: {
+  items: GlassFunction[];
+  note?: string;
+}) {
+  const cols = items.length > 5 ? Math.ceil(items.length / 2) : items.length;
   return (
-    <div className="mt-[56px] break-keep">
-      <h3 className={PANEL_H3_CLASS}>활용 분야</h3>
-      <Reveal className="grid list-none grid-cols-2 gap-[10px] min-[860px]:grid-cols-4 min-[860px]:gap-[16px]">
-        {glassUses.map((u, i) => (
+    <div className="mt-[72px] break-keep">
+      <h3 className={PANEL_H3_CLASS}>주요 기능</h3>
+      <Reveal
+        className="grid list-none grid-cols-2 gap-[10px] max-[859px]:[&>li:last-child:nth-child(odd)]:col-span-2 min-[860px]:grid-cols-[repeat(var(--cols),minmax(0,1fr))] min-[860px]:gap-[16px]"
+        style={{ "--cols": cols } as React.CSSProperties}
+      >
+        {items.map((f, i) => (
           <RevealItem
-            key={u.name}
+            key={f.name}
             index={i}
-            className="rounded-[20px] border border-[#e8e8e8] bg-white px-[18px] py-[20px] min-[860px]:px-[24px] min-[860px]:py-[28px] dark:border-[#3c3c3e] dark:bg-[#282829]"
+            className={`${CARD_CLASS} rounded-[20px] px-[18px] py-[20px] min-[860px]:px-[24px] min-[860px]:py-[28px]`}
           >
             <span
               aria-hidden
@@ -87,14 +101,14 @@ function UsesBlock({ note }: { note?: string }) {
                 strokeLinecap="round"
                 strokeLinejoin="round"
               >
-                <path d={u.icon} />
+                <path d={GLASS_ICONS[f.icon]} />
               </svg>
             </span>
             <h4 className="mb-[6px] text-[17px] font-bold text-normal-text">
-              {u.name}
+              {f.name}
             </h4>
             <p className="text-[14px] leading-[1.6] text-description">
-              {u.description}
+              {f.description}
             </p>
           </RevealItem>
         ))}
@@ -104,7 +118,36 @@ function UsesBlock({ note }: { note?: string }) {
   );
 }
 
-// 제품 탭 = 인트로 + 특징 + 사양(또는 활용 분야) + 탭별 카드 + 맞춤 개발 + 도입 문의
+// 태그 한 줄: 연결할 수 있는 기기 · 이런 곳에서 씁니다
+function TagList({
+  title,
+  items,
+  note,
+}: {
+  title: string;
+  items: string[];
+  note?: string;
+}) {
+  return (
+    <div className="mt-[72px] break-keep">
+      <h3 className={PANEL_H3_CLASS}>{title}</h3>
+      <ul className="flex list-none flex-wrap gap-[10px]">
+        {items.map((t) => (
+          <li
+            key={t}
+            className={`${CARD_CLASS} rounded-full px-[14px] py-[8px] text-[14px] font-semibold text-normal-text min-[860px]:px-[18px] min-[860px]:py-[10px] min-[860px]:text-[15px]`}
+          >
+            {t}
+          </li>
+        ))}
+      </ul>
+      {note && <p className="mt-[12px] text-[12px] text-description">{note}</p>}
+    </div>
+  );
+}
+
+// 제품 탭 = 인트로 + 특징 + 주요 기능 + (연결 기기) + 활용 장면 + 사양 + (미니 PC 카드) + 도입 문의.
+// 맞춤 소프트웨어 개발 메시지는 별도 섹션 대신 문의 배너 문구에 담는다.
 export default function GlassPanel({ glass }: { glass: GlassDetail }) {
   return (
     <>
@@ -120,21 +163,26 @@ export default function GlassPanel({ glass }: { glass: GlassDetail }) {
 
       <FeatureGrid features={glass.features} />
 
-      {glass.spec && glass.source && (
-        <SpecSection
-          rows={glass.spec}
-          moreRows={glass.specMore}
-          source={glass.source}
+      <FunctionCards items={glass.functions} note={glass.functionsNote} />
+      {glass.devices && (
+        <TagList
+          title="연결할 수 있는 기기"
+          items={glass.devices.items}
+          note={glass.devices.note}
         />
       )}
-      {glass.extra === "uses" && <UsesBlock note={glass.usesNote} />}
-      {glass.extra === "pcCard" && <PcCard />}
+      <TagList title="이런 곳에서 씁니다" items={glass.scenes} />
 
-      <GlassDevSection glassId={glass.id} />
+      <SpecSection
+        rows={glass.spec}
+        moreRows={glass.specMore}
+        source={glass.source}
+      />
+      {glass.withPcCard && <PcCard />}
 
       <InquiryBanner
         title="우리 현장에 맞는 글라스가 필요하신가요?"
-        text="제품 도입부터 맞춤 기능 개발까지 함께 검토합니다."
+        text="제품 도입부터 업무에 맞춘 소프트웨어 개발까지 함께 검토합니다."
         cta={<InquiryCtaLink productId={glass.id} />}
       />
     </>
